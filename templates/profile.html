@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - Student Portal{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <div class="welcome-info">
+            <h2>Student Profile</h2>
+            <p>View and manage your student records</p>
+        </div>
+        <div>
+            <a href="{{ url_for('logout') }}" id="profile-logout-btn" class="btn-nav-logout" style="display: inline-block;">Logout Account</a>
+        </div>
+    </div>
+
+    <div class="profile-details-grid">
+        <!-- Profile Card Display (Read-Only) + Avatar Upload -->
+        <div class="content-section" id="profile-view-section">
+            <h3>👤 Profile Information</h3>
+            
+            <!-- Avatar Upload Widget -->
+            <div class="profile-avatar-container">
+                <div class="avatar-large" id="profile-avatar">
+                    {% if student.profile_pic %}
+                        <img src="{{ url_for('static', filename='uploads/' + student.profile_pic) }}" alt="Avatar">
+                    {% else %}
+                        <span>{{ student.name[0] | upper }}</span>
+                    {% endif %}
+                </div>
+                
+                <form id="avatar-upload-form" action="{{ url_for('upload_profile_pic') }}" method="POST" enctype="multipart/form-data" class="avatar-upload-form">
+                    <div class="file-upload-wrapper">
+                        <span class="btn-file-upload">Choose Photo</span>
+                        <input type="file" id="profile_pic_file" name="profile_pic_file" accept="image/*" required>
+                    </div>
+                    <button type="submit" id="profile-pic-submit" class="btn-primary">Upload Photo</button>
+                </form>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                <div class="profile-card">
+                    <span class="label">Student ID</span>
+                    <span class="value" id="profile-id">{{ student.student_id }}</span>
+                </div>
+                <div class="profile-card">
+                    <span class="label">Full Name</span>
+                    <span class="value" id="profile-name-display">{{ student.name }}</span>
+                </div>
+                <div class="profile-card">
+                    <span class="label">Email Address</span>
+                    <span class="value" id="profile-email">{{ student.email }}</span>
+                </div>
+                <div class="profile-card">
+                    <span class="label">Semester</span>
+                    <span class="value" id="profile-semester">{{ student.semester }}</span>
+                </div>
+                <div class="profile-card">
+                    <span class="label">Department</span>
+                    <span class="value" id="profile-department">{{ student.department }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Profile Details & Security -->
+        <div class="profile-edit-side">
+            <!-- Edit Details Card -->
+            <div class="content-section" id="profile-edit-section">
+                <h3>⚙️ Edit Information</h3>
+                
+                <form id="edit-profile-form" action="{{ url_for('profile') }}" method="POST" style="margin-top: 1rem;">
+                    <div class="form-group">
+                        <label for="profile-name">Full Name</label>
+                        <input 
+                            type="text" 
+                            id="profile-name" 
+                            name="name" 
+                            value="{{ student.name }}" 
+                            required
+                        >
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="profile-email-input">Email Address</label>
+                        <input 
+                            type="email" 
+                            id="profile-email-input" 
+                            name="email" 
+                            value="{{ student.email }}" 
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="profile-semester-select">Semester</label>
+                        <select id="profile-semester-select" name="semester" required>
+                            <option value="Fall 2026" {% if student.semester == 'Fall 2026' %}selected{% endif %}>Fall 2026</option>
+                            <option value="Spring 2026" {% if student.semester == 'Spring 2026' %}selected{% endif %}>Spring 2026</option>
+                            <option value="Summer 2026" {% if student.semester == 'Summer 2026' %}selected{% endif %}>Summer 2026</option>
+                            <option value="Fall 2025" {% if student.semester == 'Fall 2025' %}selected{% endif %}>Fall 2025</option>
+                            <option value="Spring 2025" {% if student.semester == 'Spring 2025' %}selected{% endif %}>Spring 2025</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="profile-dept-select">Department</label>
+                        <select id="profile-dept-select" name="department" required>
+                            <option value="Computer Science & Engineering" {% if student.department == 'Computer Science & Engineering' %}selected{% endif %}>Computer Science & Engineering</option>
+                            <option value="Electrical & Electronic Engineering" {% if student.department == 'Electrical & Electronic Engineering' %}selected{% endif %}>Electrical & Electronic Engineering</option>
+                            <option value="Information Technology" {% if student.department == 'Information Technology' %}selected{% endif %}>Information Technology</option>
+                            <option value="Business Administration" {% if student.department == 'Business Administration' %}selected{% endif %}>Business Administration</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" id="profile-save-btn">Save Changes</button>
+                </form>
+            </div>
+
+            <!-- Password Change Card -->
+            <div class="content-section" id="profile-password-section" style="margin-top: 1.5rem;">
+                <h3>🔑 Update Password</h3>
+                
+                <form id="password-update-form" action="{{ url_for('change_password') }}" method="POST" style="margin-top: 1rem;">
+                    <div class="form-group">
+                        <label for="current_password">Current Password</label>
+                        <input 
+                            type="password" 
+                            id="current_password" 
+                            name="current_password" 
+                            placeholder="••••••••" 
+                            required
+                        >
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="new_password">New Password</label>
+                        <input 
+                            type="password" 
+                            id="new_password" 
+                            name="new_password" 
+                            placeholder="Minimum 6 characters" 
+                            required
+                        >
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="confirm_password">Confirm New Password</label>
+                        <input 
+                            type="password" 
+                            id="confirm_password" 
+                            name="confirm_password" 
+                            placeholder="••••••••" 
+                            required
+                        >
+                    </div>
+                    
+                    <button type="submit" id="password-update-submit">Change Password</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

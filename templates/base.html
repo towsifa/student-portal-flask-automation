@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Student Portal{% endblock %}</title>
+    <!-- Custom styling -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <!-- Semantic Navigation Bar -->
+    <nav>
+        <div class="nav-brand">
+            ⚡ <span>Student Portal</span>
+        </div>
+        <div class="nav-links">
+            {% if session.get('student_id') %}
+                <a href="{{ url_for('dashboard') }}" id="nav-dashboard" class="nav-item {% if request.path == url_for('dashboard') %}active{% endif %}">Dashboard</a>
+                
+                <!-- Navbar Profile Section showing Avatar or Initials -->
+                <div class="nav-profile-section">
+                    <div class="avatar-circle" id="nav-avatar">
+                        {% if session.get('profile_pic') %}
+                            <img src="{{ url_for('static', filename='uploads/' + session.get('profile_pic')) }}" alt="Avatar">
+                        {% else %}
+                            <span>{{ session.get('student_name', 'S')[0] | upper }}</span>
+                        {% endif %}
+                    </div>
+                    <a href="{{ url_for('profile') }}" id="nav-profile" class="nav-item {% if request.path == url_for('profile') %}active{% endif %}">Profile</a>
+                </div>
+                
+                <a href="{{ url_for('logout') }}" id="logout-btn" class="btn-nav-logout">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}" id="nav-login" class="nav-item {% if request.path == url_for('login') %}active{% endif %}">Login</a>
+                <a href="{{ url_for('register') }}" id="nav-register" class="nav-item {% if request.path == url_for('register') %}active{% endif %}">Register</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <!-- Flash message alerts for Selenium UI verification -->
+    <div id="flash-message-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div id="flash-message" class="flash-message {{ category }}">
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Content Body -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 Student Portal. Built for Selenium automated testing verification.</p>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Student Portal{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Header with Welcome Message and CGPA -->
+    <div class="dashboard-header">
+        <div class="welcome-info">
+            <!-- Profile Avatar displaying large avatar or initials -->
+            <div class="avatar-circle" id="dashboard-avatar" style="width: 60px; height: 60px; font-size: 1.25rem;">
+                {% if student.profile_pic %}
+                    <img src="{{ url_for('static', filename='uploads/' + student.profile_pic) }}" alt="Avatar">
+                {% else %}
+                    <span>{{ student.name[0] | upper }}</span>
+                {% endif %}
+            </div>
+            <div>
+                <h1 id="welcome-message">Welcome, <span id="student-name">{{ student.name }}</span>!</h1>
+                <p id="student-meta">
+                    ID: <span id="display-student-id">{{ student.student_id }}</span> | 
+                    Semester: <span id="display-semester">{{ student.semester }}</span> | 
+                    Department: <span id="display-department">{{ student.department }}</span>
+                </p>
+            </div>
+        </div>
+        <div class="gpa-card" id="cgpa-card">
+            <div class="gpa-val" id="cgpa-value">{{ cgpa }}</div>
+            <div class="gpa-label">Cumulative GPA</div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard Grid (Split 2-Column: Left=Academic, Right=Notice Board) -->
+    <div class="dashboard-grid">
+        
+        <!-- Left Side: Courses & Enrollment & Visual Graph -->
+        <div class="dashboard-left">
+            
+            <!-- Grades Table Section -->
+            <div class="content-section">
+                <h3>📚 Enrolled Courses & Academic Results</h3>
+                
+                <table id="grades-table">
+                    <thead>
+                        <tr>
+                            <th id="th-code">Course Code</th>
+                            <th id="th-name">Course Name</th>
+                            <th id="th-credits">Credits</th>
+                            <th id="th-grade">Grade</th>
+                            <th id="th-gpa">GPA Points</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for enrollment in enrollments %}
+                        <tr class="course-row" id="row-{{ enrollment.course_code }}">
+                            <td class="course-code">{{ enrollment.course_code }}</td>
+                            <td class="course-name">{{ enrollment.course_name }}</td>
+                            <td class="course-credits">{{ enrollment.credits }}</td>
+                            <td>
+                                <span class="badge-grade {{ enrollment.grade[0] }}">{{ enrollment.grade }}</span>
+                            </td>
+                            <td class="course-gpa">{{ enrollment.gpa }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: var(--text-secondary);">No courses enrolled yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Visual Graph: Semester GPA Trend -->
+            <div class="content-section" id="semester-gpa-card">
+                <h3>📈 Semester GPA Trend</h3>
+                <div class="chart-container" style="position: relative; height: 260px; width: 100%; margin-top: 1rem;">
+                    <canvas id="gpaChart" 
+                            data-semesters='{{ semester_gpas | map(attribute="semester") | list | tojson }}' 
+                            data-gpas='{{ semester_gpas | map(attribute="gpa") | list | tojson }}'>
+                    </canvas>
+                </div>
+            </div>
+
+            <!-- Course Registration Section -->
+            <div class="content-section" id="course-registration-section">
+                <h3>✍️ Add / Enroll in Course</h3>
+                <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                    Select an eligible academic module to register for the current semester.
+                </p>
+                
+                <form id="enroll-course-form" action="{{ url_for('enroll_course') }}" method="POST">
+                    <div class="enroll-form-inline">
+                        <select id="course_code" name="course_code" required>
+                            <option value="" disabled selected>Select Course to Enroll</option>
+                            {% for course in available_courses %}
+                                <option value="{{ course.course_code }}">
+                                    {{ course.course_code }} - {{ course.course_name }} ({{ course.credits }} Credits)
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" id="enroll-submit">Enroll Course</button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+
+        <!-- Right Side: Notice Board -->
+        <div class="dashboard-right">
+            <div class="content-section" id="notice-board">
+                <h3>📢 Notice Board</h3>
+                <div class="notices-list">
+                    {% for notice in notices %}
+                        <div class="notice-item" id="notice-{{ notice.id }}">
+                            <div class="notice-date">{{ notice.date }}</div>
+                            <div class="notice-title">{{ notice.title }}</div>
+                            <div class="notice-content">{{ notice.content }}</div>
+                        </div>
+                    {% else %}
+                        <p style="text-align: center; color: var(--text-secondary); padding: 2rem 0;">No new notices at this time.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Chart.js CDN and configuration -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const ctx = document.getElementById('gpaChart');
+        if (!ctx) return;
+        
+        const semesters = JSON.parse(ctx.getAttribute('data-semesters') || '[]');
+        const gpas = JSON.parse(ctx.getAttribute('data-gpas') || '[]');
+        
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: semesters,
+                datasets: [{
+                    label: 'GPA per Semester',
+                    data: gpas,
+                    borderColor: '#00f2fe',
+                    backgroundColor: 'rgba(0, 242, 254, 0.08)',
+                    borderWidth: 3,
+                    pointBackgroundColor: '#7f56d9',
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2,
+                    pointRadius: 6,
+                    pointHoverRadius: 8,
+                    tension: 0.35,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: '#12141c',
+                        titleColor: '#f3f4f6',
+                        bodyColor: '#9ca3af',
+                        borderColor: 'rgba(255, 255, 255, 0.08)',
+                        borderWidth: 1,
+                        padding: 10,
+                        displayColors: false,
+                        titleFont: {
+                            family: 'Outfit',
+                            weight: '600'
+                        },
+                        bodyFont: {
+                            family: 'Outfit'
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.04)',
+                            drawBorder: false
+                        },
+                        ticks: {
+                            color: '#9ca3af',
+                            font: {
+                                family: 'Outfit',
+                                size: 12
+                            }
+                        }
+                    },
+                    y: {
+                        min: 0.0,
+                        max: 4.0,
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.04)',
+                            drawBorder: false
+                        },
+                        ticks: {
+                            color: '#9ca3af',
+                            stepSize: 1.0,
+                            font: {
+                                family: 'Outfit',
+                                size: 12
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

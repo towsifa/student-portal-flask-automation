@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Register - Student Portal{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <h2>Create Account</h2>
+    <p class="form-subtitle">Register to manage your student profile and courses</p>
+    
+    <form id="register-form" action="{{ url_for('register') }}" method="POST">
+        <div class="form-group">
+            <label for="student_id">Student ID</label>
+            <input 
+                type="text" 
+                id="student_id" 
+                name="student_id" 
+                placeholder="e.g. STU12345" 
+                required
+            >
+        </div>
+        
+        <div class="form-group">
+            <label for="name">Full Name</label>
+            <input 
+                type="text" 
+                id="name" 
+                name="name" 
+                placeholder="e.g. Alice Smith" 
+                required
+            >
+        </div>
+        
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input 
+                type="email" 
+                id="email" 
+                name="email" 
+                placeholder="e.g. alice.smith@university.edu" 
+                required
+            >
+        </div>
+        
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input 
+                type="password" 
+                id="password" 
+                name="password" 
+                placeholder="Minimum 6 characters" 
+                required
+            >
+        </div>
+        
+        <div class="form-group">
+            <label for="department">Department</label>
+            <select id="department" name="department" required>
+                <option value="" disabled selected>Select Department</option>
+                <option value="Computer Science & Engineering">Computer Science & Engineering</option>
+                <option value="Electrical & Electronic Engineering">Electrical & Electronic Engineering</option>
+                <option value="Information Technology">Information Technology</option>
+                <option value="Business Administration">Business Administration</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="semester">Semester</label>
+            <select id="semester" name="semester" required>
+                <option value="" disabled selected>Select Semester</option>
+                <option value="Fall 2026">Fall 2026</option>
+                <option value="Spring 2026">Spring 2026</option>
+                <option value="Summer 2026">Summer 2026</option>
+                <option value="Fall 2025">Fall 2025</option>
+                <option value="Spring 2025">Spring 2025</option>
+            </select>
+        </div>
+        
+        <button type="submit" id="register-submit">Register Student</button>
+    </form>
+    
+    <div class="form-footer">
+        <p>Already have an account? <a href="{{ url_for('login') }}" id="link-login">Sign In here</a></p>
+    </div>
+</div>
+{% endblock %}

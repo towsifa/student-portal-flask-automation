@@ -1,0 +1,20 @@
+# Virtual Environment
+.venv/
+venv/
+ENV/
+
+# Python Cache
+__pycache__/
+*.pyc
+
+# Pytest & Testing Cache
+.pytest_cache/
+.cache/
+.pytest/
+
+# Active Database
+students.db
+
+# System files
+.DS_Store
+Thumbs.db
